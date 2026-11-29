@@ -83,7 +83,7 @@ td:first-child{white-space:nowrap;font-weight:500}
 <div class="wrap">
 <header>
   <h1>电动撑楦夹具 v3 · 电控演示</h1>
-  <p>把鞋撑倒装在底座上，旋钮和心形柄换成两个电机：电机 A 摆后跟撑长，电机 B 张前掌撑宽。电流到限值即停，铰销角度传感器读出后跟位置，机器人据此补偿轨迹。</p>
+  <p>商品双调节鞋撑原样倒装在底座上，只把旋钮换成电机 A（带外套筒，后跟板摆动撑长），心形柄换成电机 B（带内轴，前掌两瓣张开撑宽），其余机构不改。电机拧到电流限值就停，相当于手拧到拧不动。</p>
 </header>
 
 <div class="top">
@@ -118,13 +118,11 @@ td:first-child{white-space:nowrap;font-weight:500}
       <div class="kv">
         <span>电机 A（后跟）电流</span><span class="v" id="iA">0.00 A</span>
         <span>电机 B（前掌）电流</span><span class="v" id="iB">0.00 A</span>
-        <span>后跟角 θ（铰销传感器）</span><span class="v" id="th">−6.00°</span>
-        <span>前掌单侧张角 φ</span><span class="v" id="ph">0.00°</span>
-        <span>本尺码标称角 θ₀</span><span class="v" id="th0">—</span>
-        <span>发给机器人的补偿 Δθ</span><span class="v" id="dth">—</span>
+        <span>后跟板角度 θ（示意）</span><span class="v" id="th">−6.00°</span>
+        <span>前掌单侧张角 φ（示意）</span><span class="v" id="ph">0.00°</span>
       </div>
       <div class="sig">
-        <span><i id="s1"></i>前掌原点</span><span><i id="s2"></i>后跟原点</span><span><i id="s3"></i>已夹紧</span><span><i id="s4"></i>允许打磨</span>
+        <span><i id="s1"></i>前掌已松开</span><span><i id="s2"></i>后跟已松开</span><span><i id="s3"></i>已夹紧</span><span><i id="s4"></i>允许打磨</span>
       </div>
     </div>
     <div class="card">
@@ -135,11 +133,10 @@ td:first-child{white-space:nowrap;font-weight:500}
     <div class="card">
       <h2>试一试</h2>
       <div class="ctl">
-        <label for="dl">这只鞋比标准长</label><input id="dl" type="range" min="-2" max="2" step="0.1" value="0"><span class="mono" id="dlv">+0.0 mm</span>
         <label for="la">后跟电流限值</label><input id="la" type="range" min="0.4" max="1.2" step="0.05" value="0.8"><span class="mono" id="lav">0.80 A</span>
         <label for="lb">前掌电流限值</label><input id="lb" type="range" min="0.3" max="1.0" step="0.05" value="0.6"><span class="mono" id="lbv">0.60 A</span>
       </div>
-      <p class="note">改完拖动时间轴或重新播放，看后跟停止角度、补偿量和绿色轨迹怎么变。电流和角度的换算是示意，实际数值要按选定电机和实测标定。</p>
+      <p class="note">限值越大，撑得越紧。改完拖动时间轴或重新播放看变化。电流和角度的换算是示意，实际限值要按选定电机和手拧扭矩实测（T1、T2）来定。</p>
     </div>
   </div>
 </div>
@@ -148,48 +145,45 @@ td:first-child{white-space:nowrap;font-weight:500}
   <div class="card">
     <h2>电控系统框图</h2>
     <div class="diag">
-    <svg viewBox="0 0 760 400" role="img" aria-label="电控系统框图">
+    <svg viewBox="0 0 770 400" role="img" aria-label="电控系统框图">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
       <style>.bx{fill:var(--chip);stroke:var(--line);stroke-width:1.5}.bxa{fill:var(--chip);stroke:var(--mA);stroke-width:2}.bxb{fill:var(--chip);stroke:var(--mB);stroke-width:2}.bxm{fill:var(--panel);stroke:var(--ink);stroke-width:2}
       .t{font:500 13px var(--f-body);fill:var(--ink)}.s{font:12px var(--f-body);fill:var(--muted)}.ln{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ar)}.la{stroke:var(--mA)}.lb{stroke:var(--mB)}</style>
-      <rect class="bx" x="10" y="20" width="150" height="58" rx="8"/><text class="t" x="85" y="44" text-anchor="middle">机器人控制器</text><text class="s" x="85" y="64" text-anchor="middle">按尺码选轨迹</text>
+      <rect class="bx" x="10" y="20" width="150" height="58" rx="8"/><text class="t" x="85" y="44" text-anchor="middle">机器人控制器</text><text class="s" x="85" y="64" text-anchor="middle">按尺码选轨迹（≤30 条）</text>
       <rect class="bx" x="10" y="300" width="150" height="58" rx="8"/><text class="t" x="85" y="324" text-anchor="middle">按钮 / 脚踏</text><text class="s" x="85" y="344" text-anchor="middle">夹紧 · 松开 · 急停</text>
       <rect class="bxm" x="230" y="140" width="170" height="110" rx="10"/><text class="t" x="315" y="168" text-anchor="middle">控制板（MCU / 小 PLC）</text>
-      <text class="s" x="315" y="190" text-anchor="middle">状态机 · 超时与行程保护</text><text class="s" x="315" y="210" text-anchor="middle">读角度 · 算 Δθ</text><text class="s" x="315" y="230" text-anchor="middle">尺码参数表 θ₀</text>
+      <text class="s" x="315" y="198" text-anchor="middle">两路电机正反转</text><text class="s" x="315" y="220" text-anchor="middle">电流到限值即停</text>
       <path class="ln" d="M160,40 C200,40 200,150 230,160"/><text class="s" x="168" y="96">选尺码 / 请求夹紧</text>
-      <path class="ln" d="M230,180 C190,180 190,70 160,62"/><text class="s" x="170" y="128">已夹紧 · Δθ</text>
+      <path class="ln" d="M230,180 C190,180 190,70 160,62"/><text class="s" x="176" y="128">已夹紧</text>
       <path class="ln" d="M160,330 C200,330 200,240 230,232"/>
       <rect class="bxa" x="470" y="20" width="130" height="50" rx="8"/><text class="t" x="535" y="41" text-anchor="middle">驱动 A</text><text class="s" x="535" y="59" text-anchor="middle">H 桥 + 电流采样</text>
-      <rect class="bxa" x="630" y="20" width="120" height="50" rx="8"/><text class="t" x="690" y="41" text-anchor="middle">电机 A</text><text class="s" x="690" y="59" text-anchor="middle">减速 + 编码器</text>
-      <rect class="bxa" x="560" y="96" width="190" height="44" rx="8"/><text class="s" x="655" y="123" text-anchor="middle">齿轮 → 外套筒 → 螺母 → 后跟块</text>
+      <rect class="bxa" x="620" y="20" width="140" height="50" rx="8"/><text class="t" x="690" y="41" text-anchor="middle">电机 A（旋钮位）</text><text class="s" x="690" y="59" text-anchor="middle">减速 + 编码器</text>
+      <rect class="bxa" x="510" y="96" width="240" height="44" rx="8"/><text class="s" x="630" y="123" text-anchor="middle">外套筒 → 拨板 → 后跟板（原鞋撑）</text>
       <rect class="bxb" x="470" y="300" width="130" height="50" rx="8"/><text class="t" x="535" y="321" text-anchor="middle">驱动 B</text><text class="s" x="535" y="339" text-anchor="middle">H 桥 + 电流采样</text>
-      <rect class="bxb" x="630" y="300" width="120" height="50" rx="8"/><text class="t" x="690" y="321" text-anchor="middle">电机 B</text><text class="s" x="690" y="339" text-anchor="middle">减速 + 编码器</text>
-      <rect class="bxb" x="560" y="250" width="190" height="44" rx="8"/><text class="s" x="655" y="277" text-anchor="middle">内轴 → 锥齿轮 → 丝杆 → 楔块 → 前掌</text>
-      <rect class="bx" x="470" y="160" width="130" height="38" rx="8"/><text class="s" x="535" y="184" text-anchor="middle">铰销角度传感器</text>
-      <rect class="bx" x="470" y="206" width="130" height="34" rx="8"/><text class="s" x="535" y="228" text-anchor="middle">原点开关 ×2</text>
-      <path class="ln la" d="M400,160 C440,160 440,45 470,45"/><path class="ln la" d="M600,45 L630,45"/><path class="ln la" d="M690,70 L690,96"/>
+      <rect class="bxb" x="620" y="300" width="140" height="50" rx="8"/><text class="t" x="690" y="321" text-anchor="middle">电机 B（心形柄位）</text><text class="s" x="690" y="339" text-anchor="middle">减速 + 编码器</text>
+      <rect class="bxb" x="510" y="250" width="240" height="44" rx="8"/><text class="s" x="630" y="277" text-anchor="middle">内轴 → 锥齿轮 → 丝杆 → 滑块 → 前掌</text>
+            <path class="ln la" d="M400,160 C440,160 440,45 470,45"/><path class="ln la" d="M600,45 L630,45"/><path class="ln la" d="M690,70 L690,96"/>
       <path class="ln lb" d="M400,232 C440,232 440,325 470,325"/><path class="ln lb" d="M600,325 L630,325"/><path class="ln lb" d="M690,300 L690,294"/>
-      <path class="ln" d="M470,179 L400,190"/><path class="ln" d="M470,223 L400,214"/>
-      <path class="ln la" d="M470,58 C430,80 430,170 400,175" stroke-dasharray="4 3"/><text class="s" x="408" y="110">电流</text>
+            <path class="ln la" d="M470,58 C430,80 430,170 400,175" stroke-dasharray="4 3"/><text class="s" x="408" y="110">电流</text>
       <path class="ln lb" d="M470,312 C430,290 430,240 400,240" stroke-dasharray="4 3"/>
     </svg>
     </div>
-    <p class="note">示例选型（未定版）：带霍尔编码器的直流减速电机 ×2；带电流检测、可设限流的 H 桥驱动 ×2；12 位磁编码器芯片测铰销角度；24 V 光耦隔离 IO 给机器人“已夹紧 / 允许打磨”，Δθ 用 RS485 或现场总线传。</p>
+    <p class="note">示例选型（未定版）：直流减速电机 ×2；带电流检测的驱动 ×2；24 V IO 给机器人“已夹紧 / 允许打磨”。电机型号按 T1、T2（手拧圈数和扭矩）选。</p>
   </div>
 
   <div class="card">
     <h2>控制逻辑（状态机）</h2>
     <table>
-      <tr><th>状态</th><th>动作</th><th>结束条件 / 保护</th></tr>
-      <tr><td>回原点</td><td>两路电机反转</td><td>碰到原点开关停；编码器清零</td></tr>
-      <tr><td>前掌撑宽</td><td>电机 B 正转</td><td>电流 ≥ 限值 B → 停。行程超过上限仍没到限值 → 报警“没放鞋或鞋太大”</td></tr>
-      <tr><td>后跟撑长</td><td>电机 A 正转</td><td>电流 ≥ 限值 A → 停。同样有行程上限保护</td></tr>
-      <tr><td>读角度</td><td>读铰销角度 θ，算 Δθ = θ − θ₀</td><td>|Δθ| 超过 2° → 报警“尺码放错”，不放行</td></tr>
-      <tr><td>放行</td><td>输出“已夹紧”“允许打磨”，发送 Δθ</td><td>机器人按尺码轨迹绕铰销轴线转 Δθ 后打磨</td></tr>
-      <tr><td>保持</td><td>电机断电</td><td>丝杆自锁保持；打磨中持续监测角度，变化超过 0.2° → 通知机器人停</td></tr>
-      <tr><td>松开</td><td>两路反转回原点</td><td>原点开关触发后，熄灭“已夹紧”</td></tr>
+      <tr><th>状态</th><th>动作</th><th>结束条件</th></tr>
+      <tr><td>松开</td><td>两路电机反转</td><td>转到松开端拧不动（电流升到限值）→ 停</td></tr>
+      <tr><td>套鞋</td><td>人工把鞋套上</td><td>按“夹紧”或踩脚踏</td></tr>
+      <tr><td>前掌撑宽</td><td>电机 B 正转（代替转心形柄）</td><td>电流 ≥ 限值 B → 停</td></tr>
+      <tr><td>后跟撑长</td><td>电机 A 正转（代替拧旋钮）</td><td>电流 ≥ 限值 A → 停</td></tr>
+      <tr><td>放行</td><td>输出“已夹紧”“允许打磨”</td><td>机器人按这个尺码的轨迹打磨</td></tr>
+      <tr><td>保持</td><td>电机断电</td><td>螺纹自锁，和手拧紧后一样保持</td></tr>
+      <tr><td>松开</td><td>两路反转</td><td>到松开端停，熄灭“已夹紧”，取鞋</td></tr>
     </table>
-    <p class="note">先撑宽再撑长：前掌先把鞋的左右位置定住，后跟再把鞋拉直，后跟停的位置才稳定。</p>
+    
   </div>
 </div>
 </div>
@@ -241,12 +235,9 @@ const bodyM=S(C.body,{roughness:.6}),bodyL=new THREE.Group(),bodyR=new THREE.Gro
 box(bodyR,-98,-64,-240,-48,-16,0,bodyM);box(bodyL,-98,-64,-240,-48,0,16,bodyM);
 box(bodyR,-64,112,-66,-40,-5,0,bodyM);box(bodyL,-64,112,-66,-40,0,5,bodyM);
 box(bodyR,-104,-98,-118,-102,-17,-12,bodyM);box(bodyL,-104,-98,-118,-102,12,17,bodyM);  // 铰销座
-// 铰销 Ø6 + 磁铁 + 角度传感器
+// 后跟板铰销（原鞋撑）
 cyl(scene,3,36,S(C.steel,{metalness:.9,roughness:.2}),[PH[0],PH[1],0],'z');
-const mag=new THREE.Group();mag.position.set(PH[0],PH[1],18.5);scene.add(mag);
-{const a=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2,24,1,false,0,Math.PI),S(0xd23b2f));a.rotation.x=Math.PI/2;mag.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2,24,1,false,Math.PI,Math.PI),S(0x2f6fd2));b.rotation.x=Math.PI/2;mag.add(b)}
-box(scene,-111,-97,-117,-103,20,22,S(C.pcb,{roughness:.7}));
-// 传动：内轴（电机 B）、外套筒（电机 A）、锥齿轮、丝杆、楔块、螺母
+// 原鞋撑传动：内轴（电机 B 代替心形柄）、外套筒（电机 A 代替旋钮）、锥齿轮、丝杆、滑块、拨板
 const steel=S(C.steel,{metalness:.85,roughness:.25});
 cyl(scene,4,268,steel,[-81,-196,0]);                       // 内轴  Y -330..-62
 const sleeve=new THREE.Group();sleeve.position.set(-81,0,0);scene.add(sleeve);
@@ -265,8 +256,8 @@ const wedge=new THREE.Group();scene.add(wedge);
 const nut=new THREE.Group();scene.add(nut);
 box(nut,-95,-67,-4,4,-13,14,S(0x50585f,{metalness:.5}));          // 螺母板（随螺纹上下）
 const rod=box(nut,-79,-73,4,4.1,8,14,S(C.steel,{metalness:.8}));   // 推杆（高度每帧更新）
-// 原点开关
-box(scene,-96,-88,-212,-206,-15,-9,S(0x222222));box(scene,-58,-50,-66,-60,-4,4,S(0x222222));
+
+
 
 // ---------- 底座：电机 A（偏置 + 齿轮）、电机 B（同轴）
 const base=new THREE.Group();scene.add(base);
@@ -288,7 +279,7 @@ const ctrl=new THREE.Group();scene.add(ctrl);
 box(ctrl,30,120,-238,-204,-62,10,S(0x2a3138,{roughness:.6}));
 const leds=[0x3a3f45,0x3a3f45,0x3a3f45].map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,12),new THREE.MeshBasicMaterial({color:c}));m.position.set(44+i*10,-214,10.5);ctrl.add(m);return m});
 const cableM=S(0x1f2226,{roughness:.8});
-tube(scene,[[-104,-110,22],[-100,-140,15],[-96,-200,14],[-96,-238,14],[-60,-236,20],[30,-228,0]],1.6,cableM);
+
 tube(scene,[[120,-220,-30],[160,-225,-40],[200,-236,-60],[260,-240,-70]],2,cableM);
 
 // ---------- 鞋
@@ -296,36 +287,35 @@ const shoeG=new THREE.Group();scene.add(shoeG);
 const shoeM=new THREE.MeshStandardMaterial({color:C.shoe,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,roughness:.8});cutMats.push(shoeM);
 shoeG.add(new THREE.Mesh(geomFrom(D.outer),shoeM));
 
-// ---------- 磨头 + 轨迹（标称轨迹固定在世界，补偿轨迹随后跟块转）
+// ---------- 磨头 + 本尺码轨迹
 const HP=D.heelprof;
 function rAt(td,z){const ps=HP.profs;let i=0;while(i<ps.length-2&&z>ps[i+1].z)i++;const a=ps[i],b=ps[i+1],w=Math.min(1,Math.max(0,(z-a.z)/(b.z-a.z)));
   const k=(td-HP.a0)/HP.da,k0=Math.max(0,Math.min(a.r.length-2,Math.floor(k))),f=k-k0;return (a.r[k0]*(1-f)+a.r[k0+1]*f)*(1-w)+(b.r[k0]*(1-f)+b.r[k0+1]*f)*w}
 function trajPts(){const p=[];for(let t=-70;t<=70;t+=2){const r=rAt(t,40)+1.5,a=t*Math.PI/180;p.push(new THREE.Vector3(HP.cen[1]-r*Math.cos(a),-40,-r*Math.sin(a)))}return p}
-const nomLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts()),new THREE.LineDashedMaterial({color:0x8a949e,dashSize:3,gapSize:2}));nomLine.computeLineDistances();scene.add(nomLine);
-const compG=new THREE.Group();compG.position.set(...PH);scene.add(compG);
-const compLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts().map(v=>v.sub(new THREE.Vector3(...PH)))),new THREE.LineBasicMaterial({color:0x22a650,linewidth:2}));compG.add(compLine);
+const nomLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts()),new THREE.LineDashedMaterial({color:0x22a650,dashSize:3,gapSize:2}));nomLine.computeLineDistances();scene.add(nomLine);
+
 const tool=new THREE.Group();scene.add(tool);
 const tc=(r,x0,x1,col)=>cyl(tool,r,x1-x0,S(col,{metalness:.6,roughness:.35}),[(x0+x1)/2,0,0],'x');
 tc(26,-6,0,0x5e554b);tc(24,-12,-6,0x24272b);tc(9,-24,-12,0x9ea5ad);tc(22,-90,-24,0x2b2f35);tc(30,-160,-90,0x2b2f35);tc(36,-260,-160,0xd7dbe2);
 
 // ---------- 标注
-const LB=[['1','后跟块（摆动）','',()=>new THREE.Vector3(-125,-30,0)],['2','前掌两瓣（张开）','b',()=>new THREE.Vector3(135,-35,-30)],
- ['3','楔块 + 丝杆','b',()=>wedge.position.clone().add(new THREE.Vector3(-10,-30,-10))],['4','锥齿轮','b',()=>new THREE.Vector3(-76,-62,-14)],
- ['5','外套筒螺纹 + 螺母','a',()=>new THREE.Vector3(-81,-175,-18)],['6','铰销角度传感器','',()=>new THREE.Vector3(-104,-110,26)],
- ['7','电机 A + 齿轮','a',()=>new THREE.Vector3(-21,-262,34)],['8','电机 B（同轴）','b',()=>new THREE.Vector3(-81,-318,30)],['9','控制盒','',()=>new THREE.Vector3(75,-200,-30)]];
+const LB=[['1','后跟板（摆动）','a',()=>new THREE.Vector3(-125,-30,0)],['2','前掌两瓣（张开）','b',()=>new THREE.Vector3(135,-35,-30)],
+ ['3','滑块 + 丝杆','b',()=>wedge.position.clone().add(new THREE.Vector3(-10,-30,-10))],['4','锥齿轮','b',()=>new THREE.Vector3(-76,-62,-14)],
+ ['5','外套筒螺纹 + 拨板','a',()=>new THREE.Vector3(-81,-175,-18)],['6','后跟板铰销','a',()=>new THREE.Vector3(-104,-110,26)],
+ ['7','电机 A（代替旋钮）','a',()=>new THREE.Vector3(-21,-262,34)],['8','电机 B（代替心形柄）','b',()=>new THREE.Vector3(-81,-318,30)],['9','控制盒','',()=>new THREE.Vector3(75,-200,-30)]];
 const lEls=LB.map(([n,t,c])=>{const e=document.createElement('div');e.className='lbl '+c;e.innerHTML='<b>'+n+'</b>'+t;view.appendChild(e);return e});let lblOn=true;
 
 // ---------- 仿真模型（示意参数）
 const P={th_home:-6,th_gap:1.6,R_heel:60,cA:1.1,I0:.18,ph_c:1.0,cB:1.6,pitchA:1.5,leadB:1.0,th0:null};
-const ui={dl:document.getElementById('dl'),la:document.getElementById('la'),lb:document.getElementById('lb')};
-function params(){const dl=+ui.dl.value,la=+ui.la.value,lb=+ui.lb.value;
+const ui={la:document.getElementById('la'),lb:document.getElementById('lb')};
+function params(){const dl=0,la=+ui.la.value,lb=+ui.lb.value;
   const thc=P.th_gap+Math.atan(dl/P.R_heel)*180/Math.PI, thf=thc+(la-P.I0)*P.cA;
   const th0=P.th_gap+(0.8-P.I0)*P.cA;   // 本尺码标称：标准鞋、标称限值 0.8 A 时的停止角
   const phf=P.ph_c+(lb-P.I0)*P.cB; return {dl,la,lb,thc,thf,th0,phf}}
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), lerp=(a,b,w)=>a+(b-a)*w;
-const PHS=[[0,'回原点','待机：两路都在原点，楦最短'],[1,'套鞋','鞋底朝上，套到楦上'],[3,'前掌撑宽','电机 B 正转，楔块推开两瓣；电流升到限值 B 就停'],
- [5.5,'后跟撑长','电机 A 正转，螺母顶杠杆，后跟块向后摆；电流升到限值 A 就停'],[8,'读角度 · 补偿','读铰销角度 θ，算 Δθ = θ − θ₀，连同“已夹紧”发给机器人；绿色轨迹就是补偿后的轨迹'],
- [9,'打磨','电机断电，丝杆自锁保持；机器人沿补偿后的轨迹打磨，控制板持续监测角度'],[13,'松开','两路反转回原点，原点开关触发'],[15,'取鞋','取下鞋，等待下一只']];
+const PHS=[[0,'松开','待机：两路都在松开端'],[1,'套鞋','鞋底朝上，套到楦上'],[3,'前掌撑宽','电机 B 代替心形柄正转，滑块推开两瓣；电流升到限值 B 就停'],
+ [5.5,'后跟撑长','电机 A 代替旋钮正转，拨板推后跟板向后摆；电流升到限值 A 就停'],[8,'放行','两路都到限值，输出“已夹紧”“允许打磨”'],
+ [9,'打磨','电机断电，螺纹自锁保持；机器人按这个尺码的轨迹（绿色虚线）打磨'],[13,'松开','两路反转，到松开端停'],[15,'取鞋','取下鞋，等待下一只']];
 // 每一时刻的状态：返回角度、电流、相位
 function sim(t){const p=params();let th=P.th_home,ph=0,iA=0,iB=0,clamped=false,allow=false,shoeOn=t>=1&&t<15.6,shoeLift=0,toolAway=1,ta=0;
   if(t<1){shoeLift=1}else if(t<3){shoeLift=1-ease((t-1)/1.8)}
@@ -347,7 +337,7 @@ function sim(t){const p=params();let th=P.th_home,ph=0,iA=0,iB=0,clamped=false,a
 // ---------- 应用到三维
 const v3=new THREE.Vector3();
 function applyScene(s){
-  heelG.rotation.z=s.th*Math.PI/180; compG.rotation.z=(s.p.thf-s.p.th0)*Math.PI/180*(s.clamped?1:0);
+  heelG.rotation.z=s.th*Math.PI/180;
   foreLG.rotation.y=-s.ph*Math.PI/180; foreRG.rotation.y=s.ph*Math.PI/180;
   const wx=20+(s.ph/2.2)*55; wedge.position.set(wx,0,0);
   screw.rotation.x=(wx/P.leadB)*2*Math.PI*0.02; g2.rotation.x=screw.rotation.x; g1.rotation.y=screw.rotation.x; motB.rotation.y=screw.rotation.x;
@@ -355,10 +345,9 @@ function applyScene(s){
   heelG.updateMatrixWorld(true); v3.set(-76,-128,11); heelIn.localToWorld(v3);
   const rollerBottom=v3.y-4, nutTop=rollerBottom-30; nut.position.y=nutTop-4; rod.scale.y=1; rod.geometry.dispose(); rod.geometry=new THREE.BoxGeometry(6,30,6); rod.position.set(-76,4+15,11);
   const turns=(nut.position.y-(-200))/P.pitchA; sleeve.rotation.y=turns*2*Math.PI; gS.rotation.y=sleeve.rotation.y; gA.rotation.y=-sleeve.rotation.y*42/18; motA.rotation.y=gA.rotation.y;
-  shoeG.position.set(-s.p.dl*0.5, s.shoeLift*120, 0); shoeG.visible=shoeVis&&s.shoeOn;
+  shoeG.position.set(0, s.shoeLift*120, 0); shoeG.visible=shoeVis&&s.shoeOn;
   // 磨头
   const t=s.ta*Math.PI/180, r=rAt(s.ta,40)+s.toolAway*240; v3.set(HP.cen[1]-r*Math.cos(t),-40,-r*Math.sin(t));
-  v3.sub(new THREE.Vector3(...PH)).applyAxisAngle(new THREE.Vector3(0,0,1),s.clamped?(s.p.thf-s.p.th0)*Math.PI/180:0).add(new THREE.Vector3(...PH));
   tool.position.copy(v3); tool.rotation.set(0,-t,0); tool.visible=s.toolAway<0.999;
   leds[0].material.color.setHex(0x2fbf5f); leds[1].material.color.setHex((s.iA||s.iB)?0xf0a020:0x3a3f45); leds[2].material.color.setHex(s.clamped?0x2fbf5f:0x3a3f45);
   // 剖切面随零件
@@ -371,13 +360,12 @@ const $=id=>document.getElementById(id);
 function fmt(v,d=2,u=''){return (v<0?'−':'')+Math.abs(v).toFixed(d)+u}
 function applyPanel(s,t){let k=0;for(let i=0;i<PHS.length;i++)if(t>=PHS[i][0])k=i;
   const st=$('st');st.textContent=PHS[k][1];st.className='pill'+((s.iA>0||s.iB>0)&&t<13?' run':s.allow?' ok':'');
-  const alarm=Math.abs(s.p.thf-s.p.th0)>2;if(alarm&&t>=8&&t<9){st.textContent='报警：尺码可能放错';st.className='pill alarm'}
+  const alarm=false;
   $('stt').textContent=t.toFixed(1)+' s';
   $('iA').textContent=fmt(s.iA,2,' A');$('iB').textContent=fmt(s.iB,2,' A');$('th').textContent=fmt(s.th,2,'°');$('ph').textContent=fmt(s.ph,2,'°');
-  $('th0').textContent=fmt(s.p.th0,2,'°');$('dth').textContent=t>=8&&t<13?fmt(s.p.thf-s.p.th0,2,'°'):'—';
   $('s1').className=s.ph<0.01?'on':'';$('s2').className=s.th<=P.th_home+0.01?'on':'';$('s3').className=s.clamped?'on':'';$('s4').className=s.allow&&!alarm?'on':'';
   if(cap.dataset.k!=k){cap.dataset.k=k;stepBtns.forEach((b,i)=>b.classList.toggle('on',i===k))}
-  cap.textContent=PHS[k][2]+(k===4?`（Δθ = ${fmt(s.p.thf-s.p.th0,2,'°')}）`:'');
+  cap.textContent=PHS[k][2];
 }
 const chart=$('chart'),cx=chart.getContext('2d');
 function drawChart(t){const W=chart.width,H=chart.height,pl=46,pr=10,pt=10,pb=28;cx.clearRect(0,0,W,H);
@@ -408,7 +396,7 @@ const stepsEl=$('steps');const stepBtns=PHS.map((p,i)=>{const b=document.createE
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=VIEWS[b.dataset.v];[th_,ph_,Rr]=v;tgt.set(...v[3]);document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 const tog=(id,f)=>{const b=$(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f(on);render()}};
 tog('bShoe',on=>{shoeVis=on});tog('bCut',on=>{cutOn=on});tog('bCase',on=>{caseMesh.visible=on});tog('bLbl',on=>{lblOn=on});
-[['dl','dlv',v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' mm'],['la','lav',v=>v.toFixed(2)+' A'],['lb','lbv',v=>v.toFixed(2)+' A']].forEach(([i,o,f])=>{const e=$(i);const up=()=>{$(o).textContent=f(+e.value);render()};e.oninput=up;up()});
+[['la','lav',v=>v.toFixed(2)+' A'],['lb','lbv',v=>v.toFixed(2)+' A']].forEach(([i,o,f])=>{const e=$(i);const up=()=>{$(o).textContent=f(+e.value);render()};e.oninput=up;up()});
 let drag=null;view.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});
 view.addEventListener('pointermove',e=>{if(!drag)return;th_+=(e.clientX-drag[0])*.008;ph_=Math.min(3.1,Math.max(.02,ph_-(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];render()});
 view.addEventListener('pointerup',()=>{drag=null;view.style.cursor='grab'});
