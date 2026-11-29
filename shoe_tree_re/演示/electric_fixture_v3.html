@@ -1,0 +1,421 @@
+<title>电动撑楦夹具 v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 布局：上方左侧三维机构、右侧电控面板（状态、读数、电流曲线）；下方系统框图与控制逻辑 */
+:root{
+  --bg:#eef1f3; --panel:#ffffff; --ink:#18222b; --muted:#5d6b77; --line:#d5dce1; --stage:#e2e7eb;
+  --mA:#e2702a; --mB:#178f86; --ok:#22914a; --warn:#c0392b; --chip:#f3f5f7; --grid:#e6eaee;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171c; --panel:#1a2128; --ink:#e4e9ed; --muted:#97a3ad; --line:#2b343d; --stage:#1e262e;
+  --mA:#f08a45; --mB:#33b3a8; --ok:#4cc277; --warn:#e5685a; --chip:#232b33; --grid:#26303a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171c; --panel:#1a2128; --ink:#e4e9ed; --muted:#97a3ad; --line:#2b343d; --stage:#1e262e;
+  --mA:#f08a45; --mB:#33b3a8; --ok:#4cc277; --warn:#e5685a; --chip:#232b33; --grid:#26303a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{font-size:1.45rem;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:.9rem}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+@media (max-width:1020px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.view{position:relative;aspect-ratio:16/10;max-height:74vh;width:100%;background:var(--stage);border-radius:10px 10px 0 0;overflow:hidden;touch-action:none;cursor:grab}
+.view canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:12px;white-space:nowrap;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;padding:1px 8px 1px 3px;display:flex;gap:5px;align-items:center;opacity:.94}
+.lbl b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:11px;font-family:var(--f-mono)}
+.lbl.a b{background:var(--mA)} .lbl.b b{background:var(--mB)}
+.hint{position:absolute;right:10px;top:8px;font-size:11px;color:var(--muted);pointer-events:none}
+.cap{position:absolute;left:12px;bottom:10px;right:12px;pointer-events:none}
+.cap div{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.92rem;max-width:640px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button.primary{background:var(--mA);border-color:var(--mA);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mB);outline-offset:2px}
+.tl{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-width:0}
+.tl input{flex:1;min-width:0;accent-color:var(--mA)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.steps button{font-size:.8rem}
+.steps button.on{border-color:var(--mA);box-shadow:inset 0 -2px 0 var(--mA)}
+.side{display:flex;flex-direction:column;gap:12px}
+.side .card{padding:12px 14px}
+h2{font-size:.95rem;margin:0 0 8px;letter-spacing:.03em}
+.state{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pill{font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.pill.run{background:var(--mA);color:#fff;border-color:var(--mA)} .pill.ok{background:var(--ok);color:#fff;border-color:var(--ok)} .pill.alarm{background:var(--warn);color:#fff;border-color:var(--warn)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.86rem}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.sig{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.8rem}
+.sig i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:4px;vertical-align:-1px}
+.sig i.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:.85rem}
+.ctl input{width:100%;accent-color:var(--mA)}
+.ctl label{color:var(--muted)}
+canvas#chart{width:100%;height:170px;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:4px}
+.sw{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:3px;margin-right:4px}
+.bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:1020px){.bottom{grid-template-columns:minmax(0,1fr)}}
+.bottom .card{padding:14px 16px}
+.diag{overflow-x:auto}
+.diag svg{display:block;min-width:640px;width:100%;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+td,th{text-align:left;vertical-align:top;padding:6px 6px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;border-top:none}
+td:first-child{white-space:nowrap;font-weight:500}
+.note{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.tag{display:inline-block;font-size:.72rem;padding:0 6px;border-radius:4px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.sig i.on{box-shadow:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>电动撑楦夹具 v3 · 电控演示</h1>
+  <p>把鞋撑倒装在底座上，旋钮和心形柄换成两个电机：电机 A 摆后跟撑长，电机 B 张前掌撑宽。电流到限值即停，铰销角度传感器读出后跟位置，机器人据此补偿轨迹。</p>
+</header>
+
+<div class="top">
+  <div class="card">
+    <div class="view" id="view">
+      <div class="hint">拖动旋转 · 滚轮/双指缩放</div>
+      <div class="cap"><div id="cap">加载模型中…</div></div>
+    </div>
+    <div class="bar">
+      <button id="play" class="primary" type="button">▶ 播放完整流程</button>
+      <div class="tl"><input id="t" type="range" min="0" max="16" step="0.01" value="0" aria-label="时间轴"><span class="mono" id="tt">0.0 s</span></div>
+      <div class="grp" role="group" aria-label="视角">
+        <button type="button" data-v="iso" aria-pressed="true">斜视</button>
+        <button type="button" data-v="side">侧视</button>
+        <button type="button" data-v="top">俯视</button>
+        <button type="button" data-v="base">看底座</button>
+      </div>
+      <div class="grp" role="group" aria-label="显示">
+        <button type="button" id="bShoe" aria-pressed="true">鞋</button>
+        <button type="button" id="bCut" aria-pressed="true">剖开</button>
+        <button type="button" id="bCase" aria-pressed="false">底座外壳</button>
+        <button type="button" id="bLbl" aria-pressed="true">标注</button>
+      </div>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h2>控制器状态</h2>
+      <div class="state"><span class="pill" id="st">待机</span><span class="mono" id="stt" style="font-size:.8rem;color:var(--muted)"></span></div>
+      <div class="kv">
+        <span>电机 A（后跟）电流</span><span class="v" id="iA">0.00 A</span>
+        <span>电机 B（前掌）电流</span><span class="v" id="iB">0.00 A</span>
+        <span>后跟角 θ（铰销传感器）</span><span class="v" id="th">−6.00°</span>
+        <span>前掌单侧张角 φ</span><span class="v" id="ph">0.00°</span>
+        <span>本尺码标称角 θ₀</span><span class="v" id="th0">—</span>
+        <span>发给机器人的补偿 Δθ</span><span class="v" id="dth">—</span>
+      </div>
+      <div class="sig">
+        <span><i id="s1"></i>前掌原点</span><span><i id="s2"></i>后跟原点</span><span><i id="s3"></i>已夹紧</span><span><i id="s4"></i>允许打磨</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>电流曲线（电流到限值即停）</h2>
+      <canvas id="chart" width="740" height="340"></canvas>
+      <div class="legend"><span><i class="sw" style="background:var(--mA)"></i>电机 A</span><span><i class="sw" style="background:var(--mB)"></i>电机 B</span><span>虚线 = 限值</span></div>
+    </div>
+    <div class="card">
+      <h2>试一试</h2>
+      <div class="ctl">
+        <label for="dl">这只鞋比标准长</label><input id="dl" type="range" min="-2" max="2" step="0.1" value="0"><span class="mono" id="dlv">+0.0 mm</span>
+        <label for="la">后跟电流限值</label><input id="la" type="range" min="0.4" max="1.2" step="0.05" value="0.8"><span class="mono" id="lav">0.80 A</span>
+        <label for="lb">前掌电流限值</label><input id="lb" type="range" min="0.3" max="1.0" step="0.05" value="0.6"><span class="mono" id="lbv">0.60 A</span>
+      </div>
+      <p class="note">改完拖动时间轴或重新播放，看后跟停止角度、补偿量和绿色轨迹怎么变。电流和角度的换算是示意，实际数值要按选定电机和实测标定。</p>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="card">
+    <h2>电控系统框图</h2>
+    <div class="diag">
+    <svg viewBox="0 0 760 400" role="img" aria-label="电控系统框图">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <style>.bx{fill:var(--chip);stroke:var(--line);stroke-width:1.5}.bxa{fill:var(--chip);stroke:var(--mA);stroke-width:2}.bxb{fill:var(--chip);stroke:var(--mB);stroke-width:2}.bxm{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+      .t{font:500 13px var(--f-body);fill:var(--ink)}.s{font:12px var(--f-body);fill:var(--muted)}.ln{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ar)}.la{stroke:var(--mA)}.lb{stroke:var(--mB)}</style>
+      <rect class="bx" x="10" y="20" width="150" height="58" rx="8"/><text class="t" x="85" y="44" text-anchor="middle">机器人控制器</text><text class="s" x="85" y="64" text-anchor="middle">按尺码选轨迹</text>
+      <rect class="bx" x="10" y="300" width="150" height="58" rx="8"/><text class="t" x="85" y="324" text-anchor="middle">按钮 / 脚踏</text><text class="s" x="85" y="344" text-anchor="middle">夹紧 · 松开 · 急停</text>
+      <rect class="bxm" x="230" y="140" width="170" height="110" rx="10"/><text class="t" x="315" y="168" text-anchor="middle">控制板（MCU / 小 PLC）</text>
+      <text class="s" x="315" y="190" text-anchor="middle">状态机 · 超时与行程保护</text><text class="s" x="315" y="210" text-anchor="middle">读角度 · 算 Δθ</text><text class="s" x="315" y="230" text-anchor="middle">尺码参数表 θ₀</text>
+      <path class="ln" d="M160,40 C200,40 200,150 230,160"/><text class="s" x="168" y="96">选尺码 / 请求夹紧</text>
+      <path class="ln" d="M230,180 C190,180 190,70 160,62"/><text class="s" x="170" y="128">已夹紧 · Δθ</text>
+      <path class="ln" d="M160,330 C200,330 200,240 230,232"/>
+      <rect class="bxa" x="470" y="20" width="130" height="50" rx="8"/><text class="t" x="535" y="41" text-anchor="middle">驱动 A</text><text class="s" x="535" y="59" text-anchor="middle">H 桥 + 电流采样</text>
+      <rect class="bxa" x="630" y="20" width="120" height="50" rx="8"/><text class="t" x="690" y="41" text-anchor="middle">电机 A</text><text class="s" x="690" y="59" text-anchor="middle">减速 + 编码器</text>
+      <rect class="bxa" x="560" y="96" width="190" height="44" rx="8"/><text class="s" x="655" y="123" text-anchor="middle">齿轮 → 外套筒 → 螺母 → 后跟块</text>
+      <rect class="bxb" x="470" y="300" width="130" height="50" rx="8"/><text class="t" x="535" y="321" text-anchor="middle">驱动 B</text><text class="s" x="535" y="339" text-anchor="middle">H 桥 + 电流采样</text>
+      <rect class="bxb" x="630" y="300" width="120" height="50" rx="8"/><text class="t" x="690" y="321" text-anchor="middle">电机 B</text><text class="s" x="690" y="339" text-anchor="middle">减速 + 编码器</text>
+      <rect class="bxb" x="560" y="250" width="190" height="44" rx="8"/><text class="s" x="655" y="277" text-anchor="middle">内轴 → 锥齿轮 → 丝杆 → 楔块 → 前掌</text>
+      <rect class="bx" x="470" y="160" width="130" height="38" rx="8"/><text class="s" x="535" y="184" text-anchor="middle">铰销角度传感器</text>
+      <rect class="bx" x="470" y="206" width="130" height="34" rx="8"/><text class="s" x="535" y="228" text-anchor="middle">原点开关 ×2</text>
+      <path class="ln la" d="M400,160 C440,160 440,45 470,45"/><path class="ln la" d="M600,45 L630,45"/><path class="ln la" d="M690,70 L690,96"/>
+      <path class="ln lb" d="M400,232 C440,232 440,325 470,325"/><path class="ln lb" d="M600,325 L630,325"/><path class="ln lb" d="M690,300 L690,294"/>
+      <path class="ln" d="M470,179 L400,190"/><path class="ln" d="M470,223 L400,214"/>
+      <path class="ln la" d="M470,58 C430,80 430,170 400,175" stroke-dasharray="4 3"/><text class="s" x="408" y="110">电流</text>
+      <path class="ln lb" d="M470,312 C430,290 430,240 400,240" stroke-dasharray="4 3"/>
+    </svg>
+    </div>
+    <p class="note">示例选型（未定版）：带霍尔编码器的直流减速电机 ×2；带电流检测、可设限流的 H 桥驱动 ×2；12 位磁编码器芯片测铰销角度；24 V 光耦隔离 IO 给机器人“已夹紧 / 允许打磨”，Δθ 用 RS485 或现场总线传。</p>
+  </div>
+
+  <div class="card">
+    <h2>控制逻辑（状态机）</h2>
+    <table>
+      <tr><th>状态</th><th>动作</th><th>结束条件 / 保护</th></tr>
+      <tr><td>回原点</td><td>两路电机反转</td><td>碰到原点开关停；编码器清零</td></tr>
+      <tr><td>前掌撑宽</td><td>电机 B 正转</td><td>电流 ≥ 限值 B → 停。行程超过上限仍没到限值 → 报警“没放鞋或鞋太大”</td></tr>
+      <tr><td>后跟撑长</td><td>电机 A 正转</td><td>电流 ≥ 限值 A → 停。同样有行程上限保护</td></tr>
+      <tr><td>读角度</td><td>读铰销角度 θ，算 Δθ = θ − θ₀</td><td>|Δθ| 超过 2° → 报警“尺码放错”，不放行</td></tr>
+      <tr><td>放行</td><td>输出“已夹紧”“允许打磨”，发送 Δθ</td><td>机器人按尺码轨迹绕铰销轴线转 Δθ 后打磨</td></tr>
+      <tr><td>保持</td><td>电机断电</td><td>丝杆自锁保持；打磨中持续监测角度，变化超过 0.2° → 通知机器人停</td></tr>
+      <tr><td>松开</td><td>两路反转回原点</td><td>原点开关触发后，熄灭“已夹紧”</td></tr>
+    </table>
+    <p class="note">先撑宽再撑长：前掌先把鞋的左右位置定住，后跟再把鞋拉直，后跟停的位置才稳定。</p>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async function(){
+const view=document.getElementById('view'),cap=document.getElementById('cap');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let D; try{ D=await (await fetch(window.__DATA_URL||'v3_data.json')).json(); }catch(e){ cap.textContent='模型数据加载失败，请刷新页面。'; return }
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); R.localClippingEnabled=true;
+if(R.outputEncoding!==undefined) R.outputEncoding=THREE.sRGBEncoding;
+view.prepend(R.domElement);
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(32,1.6,5,8000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8d939a,.75));
+const L1=new THREE.DirectionalLight(0xffffff,.75);L1.position.set(-300,500,400);scene.add(L1);
+const L2=new THREE.DirectionalLight(0xffffff,.3);L2.position.set(400,150,-300);scene.add(L2);
+const S=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.25,roughness:.5,side:THREE.DoubleSide},o));
+const CUT=new THREE.Plane(new THREE.Vector3(0,0,-1),0); let cutOn=true; const cutMats=[];
+const C={heel:0x2f6fb5,fore:0xe48a2c,body:0x3b434c,steel:0xb9c0c7,dark:0x2b3036,mA:0xe2702a,mB:0x178f86,brass:0xc9a24a,shoe:0xc69a62,pcb:0x2c8c4b};
+const T=(x,y,z)=>[y,-z,-(x-198)];
+function geomFrom(d){const v=d.v,p=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){const q=T(v[i],v[i+1],v[i+2]);p[i]=q[0];p[i+1]=q[1];p[i+2]=q[2]}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(d.t);g.computeVertexNormals();return g}
+function box(par,x0,x1,y0,y1,z0,z1,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);par.add(m);return m}
+function cyl(par,r,h,mat,pos,axis='y',seg=32,r2){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r2??r,h,seg),mat);m.position.set(...pos);if(axis==='x')m.rotation.z=-Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;par.add(m);return m}
+function tube(par,pts,r,mat){const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),80,r,8),mat);par.add(m);return m}
+function pivotGroup(px,py,pz){const g=new THREE.Group();g.position.set(px,py,pz);scene.add(g);const inner=new THREE.Group();inner.position.set(-px,-py,-pz);g.add(inner);return [g,inner]}
+
+// ---------- 楦体分件（同一个楦网格，用随零件移动的剖切面分开）
+const lastG=geomFrom(D.last);
+function lastPart(parent,color,localPlanes){const mf=S(color,{metalness:.15,roughness:.55});cutMats.push(mf);const m=new THREE.Mesh(lastG,mf);parent.add(m);return {m,mf,localPlanes}}
+const movers=[];
+// 后跟块：x < -100，绕铰销（Z 向）摆动
+const PH=[-104,-110,0]; const [heelG,heelIn]=pivotGroup(...PH);
+const heelPart=lastPart(heelIn,C.heel,[new THREE.Plane(new THREE.Vector3(-1,0,0),-100)]); movers.push([heelG,heelPart]);
+// 杠杆臂 + 滚轮（在后跟块里）
+const armM=S(C.heel,{metalness:.5});
+{const a=new THREE.Vector3(-104,-110,11),b=new THREE.Vector3(-76,-128,11),d=b.clone().sub(a);const m=new THREE.Mesh(new THREE.BoxGeometry(d.length(),7,6),armM);m.position.copy(a).add(b).multiplyScalar(.5);m.rotation.z=Math.atan2(d.y,d.x);heelIn.add(m)}
+cyl(heelIn,4,8,S(C.steel,{metalness:.8,roughness:.25}),[-76,-128,11],'z');
+// 前掌两瓣：x > -58，各自绕竖直轴张开
+const [foreLG,foreLIn]=pivotGroup(-56,-50,6),[foreRG,foreRIn]=pivotGroup(-56,-50,-6);
+const foreL=lastPart(foreLIn,C.fore,[new THREE.Plane(new THREE.Vector3(1,0,0),58),new THREE.Plane(new THREE.Vector3(0,0,1),-0.5)]); movers.push([foreLG,foreL]);
+const foreR=lastPart(foreRIn,C.fore,[new THREE.Plane(new THREE.Vector3(1,0,0),58),new THREE.Plane(new THREE.Vector3(0,0,-1),-0.5)]); movers.push([foreRG,foreR]);
+// 两瓣内侧导筋（斜，向鞋头收窄）
+[[foreLIn,1],[foreRIn,-1]].forEach(([g,s])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(84,12,2.2),S(0xb56a1f));m.position.set(52,-52,s*9.5);m.rotation.y=s*Math.atan2(3.5,84);g.add(m)});
+
+// ---------- 机身（倒装的鞋撑黑壳）+ 前掌导架
+const bodyM=S(C.body,{roughness:.6}),bodyL=new THREE.Group(),bodyR=new THREE.Group();scene.add(bodyL,bodyR);
+box(bodyR,-98,-64,-240,-48,-16,0,bodyM);box(bodyL,-98,-64,-240,-48,0,16,bodyM);
+box(bodyR,-64,112,-66,-40,-5,0,bodyM);box(bodyL,-64,112,-66,-40,0,5,bodyM);
+box(bodyR,-104,-98,-118,-102,-17,-12,bodyM);box(bodyL,-104,-98,-118,-102,12,17,bodyM);  // 铰销座
+// 铰销 Ø6 + 磁铁 + 角度传感器
+cyl(scene,3,36,S(C.steel,{metalness:.9,roughness:.2}),[PH[0],PH[1],0],'z');
+const mag=new THREE.Group();mag.position.set(PH[0],PH[1],18.5);scene.add(mag);
+{const a=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2,24,1,false,0,Math.PI),S(0xd23b2f));a.rotation.x=Math.PI/2;mag.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(3,3,2,24,1,false,Math.PI,Math.PI),S(0x2f6fd2));b.rotation.x=Math.PI/2;mag.add(b)}
+box(scene,-111,-97,-117,-103,20,22,S(C.pcb,{roughness:.7}));
+// 传动：内轴（电机 B）、外套筒（电机 A）、锥齿轮、丝杆、楔块、螺母
+const steel=S(C.steel,{metalness:.85,roughness:.25});
+cyl(scene,4,268,steel,[-81,-196,0]);                       // 内轴  Y -330..-62
+const sleeve=new THREE.Group();sleeve.position.set(-81,0,0);scene.add(sleeve);
+cyl(sleeve,8.5,110,S(0x23272b,{metalness:.3}),[0,-200,0]);   // 外套筒 Y -255..-145
+for(let y=-235;y<=-150;y+=3){const r=new THREE.Mesh(new THREE.TorusGeometry(8.6,.8,6,28),S(0x30353a));r.rotation.x=Math.PI/2;r.position.set(0,y,0);sleeve.add(r)}
+box(sleeve,-1,1,-235,-150,8,9.6,S(C.mA));                    // 转动标记条
+const g1=cyl(scene,11,7,S(C.brass,{metalness:.8,roughness:.3}),[-81,-62,0],'y',24,6);
+const g2=new THREE.Mesh(new THREE.CylinderGeometry(6,11,7,24),S(C.brass,{metalness:.8,roughness:.3}));g2.rotation.z=Math.PI/2;g2.position.set(-71,-53,0);scene.add(g2);
+const screw=new THREE.Group();screw.position.set(0,-53,0);scene.add(screw);
+cyl(screw,3.2,160,steel,[25,0,0],'x');
+for(let x=-40;x<=100;x+=2.5){const r=new THREE.Mesh(new THREE.TorusGeometry(3.3,.5,5,20),steel);r.rotation.y=Math.PI/2;r.position.set(x,0,0);screw.add(r)}
+const wedge=new THREE.Group();scene.add(wedge);
+{const sh=new THREE.Shape([new THREE.Vector2(-8,-6.5),new THREE.Vector2(8,-8.5),new THREE.Vector2(8,8.5),new THREE.Vector2(-8,6.5)]);const g=new THREE.ExtrudeGeometry(sh,{depth:12,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,-59,0);
+ // 形状在 XZ 平面：Shape 的 y 映射为 Z
+ const m=new THREE.Mesh(g,S(0xaab2ba,{metalness:.7,roughness:.35}));wedge.add(m)}
+const nut=new THREE.Group();scene.add(nut);
+box(nut,-95,-67,-4,4,-13,14,S(0x50585f,{metalness:.5}));          // 螺母板（随螺纹上下）
+const rod=box(nut,-79,-73,4,4.1,8,14,S(C.steel,{metalness:.8}));   // 推杆（高度每帧更新）
+// 原点开关
+box(scene,-96,-88,-212,-206,-15,-9,S(0x222222));box(scene,-58,-50,-66,-60,-4,4,S(0x222222));
+
+// ---------- 底座：电机 A（偏置 + 齿轮）、电机 B（同轴）
+const base=new THREE.Group();scene.add(base);
+const caseM=new THREE.MeshStandardMaterial({color:0x8d969e,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});
+const caseMesh=box(base,-150,130,-330,-240,-80,80,caseM);caseMesh.visible=false;
+box(base,-150,130,-242,-238,-80,80,S(0x6b737b,{metalness:.5}));   // 顶板
+box(base,-150,130,-334,-330,-80,80,S(0x6b737b,{metalness:.5}));   // 底板
+function motor(x,col){const g=new THREE.Group();g.position.set(x,0,0);base.add(g);
+  cyl(g,14,40,S(0xc6ccd2,{metalness:.8,roughness:.3}),[0,-305,0]); cyl(g,14.5,18,S(col,{metalness:.4}),[0,-276,0]); cyl(g,12,8,S(0x1d2126),[0,-329,0]);
+  const enc=new THREE.Mesh(new THREE.CylinderGeometry(10,10,1.5,32),S(0x2c8c4b,{roughness:.7}));enc.position.set(0,-325.5,0);g.add(enc);return g}
+const motB=motor(-81,C.mB), motA=motor(-21,C.mA);
+cyl(base,7,10,S(C.mB,{metalness:.5}),[-81,-262,0]);                 // 电机 B 联轴器
+function gear(r,teeth,col){const g=new THREE.Group();const sh=new THREE.Shape();for(let i=0;i<teeth*2;i++){const a=i/(teeth*2)*Math.PI*2,rr=i%2?r-2.2:r+.6;const p=[Math.cos(a)*rr,Math.sin(a)*rr];i?sh.lineTo(...p):sh.moveTo(...p)}
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:6,bevelEnabled:false});geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,S(col,{metalness:.7,roughness:.3}));g.add(m);return g}
+const gA=gear(18,18,C.mA);gA.position.set(-21,-249,0);base.add(gA); cyl(base,3,16,steel,[-21,-258,0]);
+const gS=gear(42,42,0x9aa3ab);gS.position.set(-81,-249,0);base.add(gS);
+// 控制盒
+const ctrl=new THREE.Group();scene.add(ctrl);
+box(ctrl,30,120,-238,-204,-62,10,S(0x2a3138,{roughness:.6}));
+const leds=[0x3a3f45,0x3a3f45,0x3a3f45].map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,12),new THREE.MeshBasicMaterial({color:c}));m.position.set(44+i*10,-214,10.5);ctrl.add(m);return m});
+const cableM=S(0x1f2226,{roughness:.8});
+tube(scene,[[-104,-110,22],[-100,-140,15],[-96,-200,14],[-96,-238,14],[-60,-236,20],[30,-228,0]],1.6,cableM);
+tube(scene,[[120,-220,-30],[160,-225,-40],[200,-236,-60],[260,-240,-70]],2,cableM);
+
+// ---------- 鞋
+const shoeG=new THREE.Group();scene.add(shoeG);
+const shoeM=new THREE.MeshStandardMaterial({color:C.shoe,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,roughness:.8});cutMats.push(shoeM);
+shoeG.add(new THREE.Mesh(geomFrom(D.outer),shoeM));
+
+// ---------- 磨头 + 轨迹（标称轨迹固定在世界，补偿轨迹随后跟块转）
+const HP=D.heelprof;
+function rAt(td,z){const ps=HP.profs;let i=0;while(i<ps.length-2&&z>ps[i+1].z)i++;const a=ps[i],b=ps[i+1],w=Math.min(1,Math.max(0,(z-a.z)/(b.z-a.z)));
+  const k=(td-HP.a0)/HP.da,k0=Math.max(0,Math.min(a.r.length-2,Math.floor(k))),f=k-k0;return (a.r[k0]*(1-f)+a.r[k0+1]*f)*(1-w)+(b.r[k0]*(1-f)+b.r[k0+1]*f)*w}
+function trajPts(){const p=[];for(let t=-70;t<=70;t+=2){const r=rAt(t,40)+1.5,a=t*Math.PI/180;p.push(new THREE.Vector3(HP.cen[1]-r*Math.cos(a),-40,-r*Math.sin(a)))}return p}
+const nomLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts()),new THREE.LineDashedMaterial({color:0x8a949e,dashSize:3,gapSize:2}));nomLine.computeLineDistances();scene.add(nomLine);
+const compG=new THREE.Group();compG.position.set(...PH);scene.add(compG);
+const compLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trajPts().map(v=>v.sub(new THREE.Vector3(...PH)))),new THREE.LineBasicMaterial({color:0x22a650,linewidth:2}));compG.add(compLine);
+const tool=new THREE.Group();scene.add(tool);
+const tc=(r,x0,x1,col)=>cyl(tool,r,x1-x0,S(col,{metalness:.6,roughness:.35}),[(x0+x1)/2,0,0],'x');
+tc(26,-6,0,0x5e554b);tc(24,-12,-6,0x24272b);tc(9,-24,-12,0x9ea5ad);tc(22,-90,-24,0x2b2f35);tc(30,-160,-90,0x2b2f35);tc(36,-260,-160,0xd7dbe2);
+
+// ---------- 标注
+const LB=[['1','后跟块（摆动）','',()=>new THREE.Vector3(-125,-30,0)],['2','前掌两瓣（张开）','b',()=>new THREE.Vector3(135,-35,-30)],
+ ['3','楔块 + 丝杆','b',()=>wedge.position.clone().add(new THREE.Vector3(-10,-30,-10))],['4','锥齿轮','b',()=>new THREE.Vector3(-76,-62,-14)],
+ ['5','外套筒螺纹 + 螺母','a',()=>new THREE.Vector3(-81,-175,-18)],['6','铰销角度传感器','',()=>new THREE.Vector3(-104,-110,26)],
+ ['7','电机 A + 齿轮','a',()=>new THREE.Vector3(-21,-262,34)],['8','电机 B（同轴）','b',()=>new THREE.Vector3(-81,-318,30)],['9','控制盒','',()=>new THREE.Vector3(75,-200,-30)]];
+const lEls=LB.map(([n,t,c])=>{const e=document.createElement('div');e.className='lbl '+c;e.innerHTML='<b>'+n+'</b>'+t;view.appendChild(e);return e});let lblOn=true;
+
+// ---------- 仿真模型（示意参数）
+const P={th_home:-6,th_gap:1.6,R_heel:60,cA:1.1,I0:.18,ph_c:1.0,cB:1.6,pitchA:1.5,leadB:1.0,th0:null};
+const ui={dl:document.getElementById('dl'),la:document.getElementById('la'),lb:document.getElementById('lb')};
+function params(){const dl=+ui.dl.value,la=+ui.la.value,lb=+ui.lb.value;
+  const thc=P.th_gap+Math.atan(dl/P.R_heel)*180/Math.PI, thf=thc+(la-P.I0)*P.cA;
+  const th0=P.th_gap+(0.8-P.I0)*P.cA;   // 本尺码标称：标准鞋、标称限值 0.8 A 时的停止角
+  const phf=P.ph_c+(lb-P.I0)*P.cB; return {dl,la,lb,thc,thf,th0,phf}}
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), lerp=(a,b,w)=>a+(b-a)*w;
+const PHS=[[0,'回原点','待机：两路都在原点，楦最短'],[1,'套鞋','鞋底朝上，套到楦上'],[3,'前掌撑宽','电机 B 正转，楔块推开两瓣；电流升到限值 B 就停'],
+ [5.5,'后跟撑长','电机 A 正转，螺母顶杠杆，后跟块向后摆；电流升到限值 A 就停'],[8,'读角度 · 补偿','读铰销角度 θ，算 Δθ = θ − θ₀，连同“已夹紧”发给机器人；绿色轨迹就是补偿后的轨迹'],
+ [9,'打磨','电机断电，丝杆自锁保持；机器人沿补偿后的轨迹打磨，控制板持续监测角度'],[13,'松开','两路反转回原点，原点开关触发'],[15,'取鞋','取下鞋，等待下一只']];
+// 每一时刻的状态：返回角度、电流、相位
+function sim(t){const p=params();let th=P.th_home,ph=0,iA=0,iB=0,clamped=false,allow=false,shoeOn=t>=1&&t<15.6,shoeLift=0,toolAway=1,ta=0;
+  if(t<1){shoeLift=1}else if(t<3){shoeLift=1-ease((t-1)/1.8)}
+  // 前掌 3–5.5
+  if(t>=3){const w=Math.min(1,(t-3)/2.5); const wc=0.6;
+    if(w<wc){ph=lerp(0,P.ph_c,w/wc);iB=P.I0+0.03*Math.sin(t*40)}else{const u=(w-wc)/(1-wc);ph=lerp(P.ph_c,p.phf,u);iB=P.I0+(ph-P.ph_c)/P.cB}
+    if(t>=5.5){ph=p.phf;iB=0}}
+  if(t>=3&&t<5.5&&(t-3)/2.5>=0.999)iB=p.lb;
+  // 后跟 5.5–8
+  if(t>=5.5){const w=Math.min(1,(t-5.5)/2.5),span=p.thc-P.th_home,tot=p.thf-P.th_home,wc=span/tot*0.75/(span/tot*0.75+0.25*(1));
+    if(w<wc){th=lerp(P.th_home,p.thc,w/wc);iA=P.I0+0.03*Math.sin(t*37)}else{const u=(w-wc)/(1-wc);th=lerp(p.thc,p.thf,u);iA=P.I0+(th-p.thc)/P.cA}
+    if(t>=8){th=p.thf;iA=0}}
+  if(t>=8&&t<13){clamped=true;allow=t>=8.6}
+  if(t>=9&&t<13){toolAway=t<9.6?1-ease((t-9)/.6):t>12.4?ease((t-12.4)/.6):0;const w=(t-9.6)/2.8;ta=70*Math.sin(Math.max(0,Math.min(1,w))*2*Math.PI)}
+  if(t>=13){const w=ease((t-13)/1.6);th=lerp(p.thf,P.th_home,w);ph=lerp(p.phf,0,w);iA=t<14.6?-0.25:0;iB=t<14.6?-0.2:0}
+  if(t>=15){shoeLift=ease((t-15)/.8)}
+  return {p,th,ph,iA,iB,clamped,allow,shoeOn,shoeLift,toolAway,ta}}
+
+// ---------- 应用到三维
+const v3=new THREE.Vector3();
+function applyScene(s){
+  heelG.rotation.z=s.th*Math.PI/180; compG.rotation.z=(s.p.thf-s.p.th0)*Math.PI/180*(s.clamped?1:0);
+  foreLG.rotation.y=-s.ph*Math.PI/180; foreRG.rotation.y=s.ph*Math.PI/180;
+  const wx=20+(s.ph/2.2)*55; wedge.position.set(wx,0,0);
+  screw.rotation.x=(wx/P.leadB)*2*Math.PI*0.02; g2.rotation.x=screw.rotation.x; g1.rotation.y=screw.rotation.x; motB.rotation.y=screw.rotation.x;
+  // 螺母跟着滚轮
+  heelG.updateMatrixWorld(true); v3.set(-76,-128,11); heelIn.localToWorld(v3);
+  const rollerBottom=v3.y-4, nutTop=rollerBottom-30; nut.position.y=nutTop-4; rod.scale.y=1; rod.geometry.dispose(); rod.geometry=new THREE.BoxGeometry(6,30,6); rod.position.set(-76,4+15,11);
+  const turns=(nut.position.y-(-200))/P.pitchA; sleeve.rotation.y=turns*2*Math.PI; gS.rotation.y=sleeve.rotation.y; gA.rotation.y=-sleeve.rotation.y*42/18; motA.rotation.y=gA.rotation.y;
+  shoeG.position.set(-s.p.dl*0.5, s.shoeLift*120, 0); shoeG.visible=shoeVis&&s.shoeOn;
+  // 磨头
+  const t=s.ta*Math.PI/180, r=rAt(s.ta,40)+s.toolAway*240; v3.set(HP.cen[1]-r*Math.cos(t),-40,-r*Math.sin(t));
+  v3.sub(new THREE.Vector3(...PH)).applyAxisAngle(new THREE.Vector3(0,0,1),s.clamped?(s.p.thf-s.p.th0)*Math.PI/180:0).add(new THREE.Vector3(...PH));
+  tool.position.copy(v3); tool.rotation.set(0,-t,0); tool.visible=s.toolAway<0.999;
+  leds[0].material.color.setHex(0x2fbf5f); leds[1].material.color.setHex((s.iA||s.iB)?0xf0a020:0x3a3f45); leds[2].material.color.setHex(s.clamped?0x2fbf5f:0x3a3f45);
+  // 剖切面随零件
+  scene.updateMatrixWorld(true);
+  movers.forEach(([g,part])=>{const planes=part.localPlanes.map(pl=>pl.clone().applyMatrix4(g.children[0].matrixWorld));if(cutOn&&part!==heelPart)planes.push(CUT);else if(cutOn)planes.push(CUT);part.mf.clippingPlanes=planes});
+  shoeM.clippingPlanes=cutOn?[CUT]:[]; bodyL.visible=!cutOn;
+}
+// ---------- 面板
+const $=id=>document.getElementById(id);
+function fmt(v,d=2,u=''){return (v<0?'−':'')+Math.abs(v).toFixed(d)+u}
+function applyPanel(s,t){let k=0;for(let i=0;i<PHS.length;i++)if(t>=PHS[i][0])k=i;
+  const st=$('st');st.textContent=PHS[k][1];st.className='pill'+((s.iA>0||s.iB>0)&&t<13?' run':s.allow?' ok':'');
+  const alarm=Math.abs(s.p.thf-s.p.th0)>2;if(alarm&&t>=8&&t<9){st.textContent='报警：尺码可能放错';st.className='pill alarm'}
+  $('stt').textContent=t.toFixed(1)+' s';
+  $('iA').textContent=fmt(s.iA,2,' A');$('iB').textContent=fmt(s.iB,2,' A');$('th').textContent=fmt(s.th,2,'°');$('ph').textContent=fmt(s.ph,2,'°');
+  $('th0').textContent=fmt(s.p.th0,2,'°');$('dth').textContent=t>=8&&t<13?fmt(s.p.thf-s.p.th0,2,'°'):'—';
+  $('s1').className=s.ph<0.01?'on':'';$('s2').className=s.th<=P.th_home+0.01?'on':'';$('s3').className=s.clamped?'on':'';$('s4').className=s.allow&&!alarm?'on':'';
+  if(cap.dataset.k!=k){cap.dataset.k=k;stepBtns.forEach((b,i)=>b.classList.toggle('on',i===k))}
+  cap.textContent=PHS[k][2]+(k===4?`（Δθ = ${fmt(s.p.thf-s.p.th0,2,'°')}）`:'');
+}
+const chart=$('chart'),cx=chart.getContext('2d');
+function drawChart(t){const W=chart.width,H=chart.height,pl=46,pr=10,pt=10,pb=28;cx.clearRect(0,0,W,H);
+  const X=s=>pl+(W-pl-pr)*s/16,Y=a=>pt+(H-pt-pb)*(1-(a+0.3)/1.6);
+  cx.strokeStyle=css('--grid');cx.lineWidth=1;cx.fillStyle=css('--muted');cx.font='18px '+css('--f-mono');
+  for(let a=-0.2;a<=1.21;a+=0.2){cx.beginPath();cx.moveTo(pl,Y(a));cx.lineTo(W-pr,Y(a));cx.stroke();cx.fillText(a.toFixed(1),4,Y(a)+6)}
+  for(let s=0;s<=16;s+=4){cx.fillText(s+'s',X(s)-10,H-6)}
+  const p=params();
+  [[p.la,'--mA'],[p.lb,'--mB']].forEach(([v,c])=>{cx.strokeStyle=css(c);cx.setLineDash([8,6]);cx.lineWidth=2;cx.beginPath();cx.moveTo(pl,Y(v));cx.lineTo(W-pr,Y(v));cx.stroke();cx.setLineDash([])});
+  [['iA','--mA'],['iB','--mB']].forEach(([k,c])=>{cx.strokeStyle=css(c);cx.lineWidth=3;cx.beginPath();for(let s=0;s<=Math.min(t,16);s+=0.04){const v=sim(s)[k];s?cx.lineTo(X(s),Y(v)):cx.moveTo(X(s),Y(v))}cx.stroke()});
+  cx.strokeStyle=css('--ink');cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X(t),pt);cx.lineTo(X(t),H-pb);cx.stroke()}
+// ---------- 相机与交互
+let th_=1.75,ph_=1.0,Rr=640;const tgt=new THREE.Vector3(-40,-140,0);
+const VIEWS={iso:[1.75,1.0,640,[-40,-140,0]],side:[Math.PI/2,Math.PI/2,860,[-20,-170,0]],top:[Math.PI/2,0.02,760,[-10,-60,0]],base:[1.15,1.75,620,[-50,-280,0]]};
+function camSet(){cam.position.set(tgt.x+Rr*Math.sin(ph_)*Math.cos(th_),tgt.y+Rr*Math.cos(ph_),tgt.z+Rr*Math.sin(ph_)*Math.sin(th_));cam.lookAt(tgt)}
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+let T0=0,shoeVis=true;
+function render(){const s=sim(T0);applyScene(s);scene.background=new THREE.Color(css('--stage')||'#e2e7eb');camSet();R.render(scene,cam);
+  const w=view.clientWidth,h=view.clientHeight;LB.forEach((l,i)=>{lEls[i].hidden=!lblOn;if(!lblOn)return;const q=l[3]().project(cam);lEls[i].style.left=((q.x+1)/2*w)+'px';lEls[i].style.top=((1-q.y)/2*h)+'px'});
+  applyPanel(s,T0);drawChart(T0)}
+const tI=$('t'),tT=$('tt'),playB=$('play');let playing=false,last=0;
+function setT(v){T0=v;tI.value=v;tT.textContent=v.toFixed(1)+' s';render()}
+function setPlay(){playB.textContent=playing?'❚❚ 暂停':'▶ 播放完整流程'}
+playB.onclick=()=>{playing=!playing;if(playing&&T0>=16)T0=0;setPlay();last=performance.now();if(playing)requestAnimationFrame(loop)};
+function loop(now){if(!playing)return;T0=Math.min(16,T0+Math.min(.05,(now-last)/1000));last=now;if(T0>=16){playing=false;setPlay()}setT(T0);if(playing)requestAnimationFrame(loop)}
+tI.oninput=()=>{playing=false;setPlay();setT(+tI.value)};
+const stepsEl=$('steps');const stepBtns=PHS.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p[1];b.onclick=()=>{playing=false;setPlay();setT(Math.min(16,p[0]+(i===2?2.3:i===3?2.4:i===5?2:0.6)))};stepsEl.appendChild(b);return b});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=VIEWS[b.dataset.v];[th_,ph_,Rr]=v;tgt.set(...v[3]);document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+const tog=(id,f)=>{const b=$(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f(on);render()}};
+tog('bShoe',on=>{shoeVis=on});tog('bCut',on=>{cutOn=on});tog('bCase',on=>{caseMesh.visible=on});tog('bLbl',on=>{lblOn=on});
+[['dl','dlv',v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' mm'],['la','lav',v=>v.toFixed(2)+' A'],['lb','lbv',v=>v.toFixed(2)+' A']].forEach(([i,o,f])=>{const e=$(i);const up=()=>{$(o).textContent=f(+e.value);render()};e.oninput=up;up()});
+let drag=null;view.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});
+view.addEventListener('pointermove',e=>{if(!drag)return;th_+=(e.clientX-drag[0])*.008;ph_=Math.min(3.1,Math.max(.02,ph_-(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];render()});
+view.addEventListener('pointerup',()=>{drag=null;view.style.cursor='grab'});
+view.addEventListener('wheel',e=>{e.preventDefault();Rr=Math.min(2400,Math.max(260,Rr*(1+Math.sign(e.deltaY)*.08)));render()},{passive:false});
+new ResizeObserver(()=>{size();render()}).observe(view);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+size();setT(window.__T0??6.8);window.READY=true;
+})();
+</script>
