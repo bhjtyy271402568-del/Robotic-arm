@@ -23,7 +23,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.GCPnts import GCPnts_QuasiUniformDeflection
 from OCP.GeomAbs import GeomAbs_Plane
 
-EDGE_R, PAD_T = 1.8, 12.0
+EDGE_R, PAD_T = 1.8, 6.0
 
 
 def outer_y(shell, x, z):
