@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """黑套筒（后跟撑长路线），按 01 黑壳坐标直接放在装配位置。
 X 沿套筒轴线（向齿轮方向为正），轴线在合壳面 Y=0、Z=-16.5（与 01 壳下端座同轴）。
-实测：S1 上光滑段长 32，S2 螺纹大径 17，S3 下端凸环外径 23。
+实测：S1 上光滑段长 32，S2 螺纹大径 17，S3 下端凸环外径 23（凸环卡在壳体里面、贴下端壁内侧）。
 定版：上光滑段外径 15（搁在 A 筋弧口）。其余为估计值，标在 EST 里，螺纹先做成光圆柱。
 用法：python 黑套筒.py 输出.step
 """
@@ -22,7 +22,8 @@ EST = dict(top_x=112.0,                # 套筒顶端位置（越过 A 筋 109.7
            thread_len=57.0,            # 螺纹段长（按照片比例估）
            d_low=16.0,                 # 凸环以上光滑段外径（估）
            ring_t=3.0,                 # 凸环厚（估）
-           d_tail=16.0, tail_len=11.0, # 凸环以下伸进旋钮的一段（估）
+           ring_x0=4.6,                # 凸环下端面：卡在壳体里面，贴着下端壁内侧（壁在 X 0.5–4.4），留 0.2
+           tail_x0=-14.0,              # 套筒伸出壳外、进旋钮的末端（估）
            bore=8.0)                   # 内孔，银轴从中穿过（估）
 Y0, Z0 = 0.0, -16.5
 
@@ -34,13 +35,13 @@ def cyl(d, x0, x1):
 def build():
     e = EST
     x_top = e["top_x"]; x_thr_end = x_top - S1; x_thr_start = x_thr_end - e["thread_len"]
-    ring_top = 0.0                                   # 凸环上端面贴 01 壳下端外沿（X≈0）
-    segs = [(D_TOP, x_thr_end, x_top), (S2, x_thr_start, x_thr_end), (e["d_low"], ring_top, x_thr_start),
-            (S3, ring_top - e["ring_t"], ring_top), (e["d_tail"], ring_top - e["ring_t"] - e["tail_len"], ring_top - e["ring_t"])]
+    r0 = e["ring_x0"]; r1 = r0 + e["ring_t"]
+    segs = [(D_TOP, x_thr_end, x_top), (S2, x_thr_start, x_thr_end), (e["d_low"], e["tail_x0"], x_thr_start),
+            (S3, r0, r1)]
     s = cyl(*segs[0])
     for d, a, b in segs[1:]:
         s = BRepAlgoAPI_Fuse(s, cyl(d, a, b)).Shape()
-    s = BRepAlgoAPI_Cut(s, cyl(e["bore"], segs[-1][1] - 1, x_top + 1)).Shape()
+    s = BRepAlgoAPI_Cut(s, cyl(e["bore"], e["tail_x0"] - 1, x_top + 1)).Shape()
     return s, segs
 
 
