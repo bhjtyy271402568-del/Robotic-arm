@@ -6,7 +6,7 @@ X 沿套筒轴线（向齿轮方向为正），轴线在合壳面 Y=0、Z=-16.5�
 用法：python 黑套筒.py 输出.step
 """
 import sys
-from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakeTorus
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse, BRepAlgoAPI_Cut
 from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir
 from OCP.TDocStd import TDocStd_Document
@@ -22,7 +22,7 @@ EST = dict(top_x=112.0,                # 套筒顶端位置（越过 A 筋 109.7
            thread_len=57.0,            # 螺纹段长（按照片比例估）
            d_low=16.0,                 # 凸环以上光滑段外径（估）
            ring_t=3.0,                 # 凸环厚（估）
-           ring_x0=4.6,                # 凸环下端面：卡在壳体里面，贴着下端壁内侧（壁在 X 0.5–4.4），留 0.2
+           ring_x0=4.6,                # 凸环下端面：卡在壳体下端的槽里，贴下端壁内侧（壁内侧面最靠里处 X≈4.4），留 0.2
            tail_x0=-14.0,              # 套筒伸出壳外、进旋钮的末端（估）
            bore=8.0)                   # 内孔，银轴从中穿过（估）
 Y0, Z0 = 0.0, -16.5
@@ -39,8 +39,13 @@ def build():
     segs = [(D_TOP, x_thr_end, x_top), (S2, x_thr_start, x_thr_end), (e["d_low"], e["tail_x0"], x_thr_start),
             (S3, r0, r1)]
     s = cyl(*segs[0])
-    for d, a, b in segs[1:]:
+    for d, a, b in segs[1:-1]:
         s = BRepAlgoAPI_Fuse(s, cyl(d, a, b)).Shape()
+    # 凸环做成圆润的：外缘整圆角（截面像 O 形圈），转起来不卡
+    rt = e["ring_t"] / 2
+    s = BRepAlgoAPI_Fuse(s, cyl(S3 - 2 * rt, r0, r1)).Shape()
+    tor = BRepPrimAPI_MakeTorus(gp_Ax2(gp_Pnt(r0 + rt, Y0, Z0), gp_Dir(1, 0, 0)), S3 / 2 - rt, rt).Shape()
+    s = BRepAlgoAPI_Fuse(s, tor).Shape()
     s = BRepAlgoAPI_Cut(s, cyl(e["bore"], e["tail_x0"] - 1, x_top + 1)).Shape()
     return s, segs
 
