@@ -96,8 +96,14 @@ def build(shell):
     near = slab(0, 0.6); fill = []
     ex = TopExp_Explorer(air, TopAbs_SOLID)
     while ex.More():
-        s = ex.Current(); g = GProp_GProps(); BRepGProp.VolumeProperties_s(BRepAlgoAPI_Common(s, near).Shape(), g)
-        if g.Mass() > 1e-3: fill.append(s)
+        s = ex.Current()
+        from OCP.Bnd import Bnd_Box
+        from OCP.BRepBndLib import BRepBndLib
+        bb = Bnd_Box(); BRepBndLib.AddOptimal_s(s, bb, False, False)
+        lo, hi = bb.CornerMin(), bb.CornerMax()
+        g = GProp_GProps(); BRepGProp.VolumeProperties_s(s, g)
+        # 贴着平面：块的最低点不高于其 X 范围内平面的最低处 + 0.3（平面沿 +X 变低）
+        if g.Mass() > 0.5 and lo.Y() <= a + b * hi.X() + 0.3: fill.append(s)
         ex.Next()
     new = shell
     for s in fill: new = BRepAlgoAPI_Fuse(new, s).Shape()
