@@ -4,13 +4,13 @@ from scipy.sparse.csgraph import dijkstra
 d=np.load('mesh.npz'); V=d['V'];F=d['F']; outer=np.load('outer.npy')
 XW=990.0; A_EDGE=5.0; STEP=6.0
 C=V[F].mean(1)
-reg=outer&(C[:,2]>211)&(C[:,2]<300)&(C[:,0]<XW)
+reg=outer&(C[:,2]>211)&(C[:,2]<300)&(C[:,0]<XW+3)
 RF=F[reg]
 # 区域边界
 E=np.sort(np.r_[RF[:,[0,1]],RF[:,[1,2]],RF[:,[2,0]]],axis=1)
 u,cnt=np.unique(E,axis=0,return_counts=True); bnd=u[cnt==1]
 bv=np.unique(bnd); bp=V[bv]
-top=bv[bp[:,2]>297.0]; waist=bv[bp[:,0]>XW-4]; low=np.setdiff1d(bv,np.r_[top,waist])
+top=bv[bp[:,2]>288.0]; waist=bv[bp[:,0]>XW-4]; low=np.setdiff1d(bv,np.r_[top,waist])
 # 图距离
 ii=np.r_[E[:,0],E[:,1]]; jj=np.r_[E[:,1],E[:,0]]; w=np.linalg.norm(V[ii]-V[jj],axis=1)
 G=coo_matrix((w,(ii,jj)),shape=(len(V),len(V))).tocsr()

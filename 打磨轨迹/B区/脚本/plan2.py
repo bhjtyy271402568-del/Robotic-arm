@@ -69,3 +69,51 @@ tl=lambda L: np.linalg.norm(np.diff(np.array(L),axis=0),axis=1).sum()
 print('行（段）数',len(rows),'总长 %.0f mm'%sum(tl(r['p']) for r in rows),' 收边 %.0f mm'%sum(tl(e) for e in edge))
 for z in levels:
     ls=[r for r in rows if r['z']==z]; print(z,'段数',len(ls),'长 %s'%[round(tl(r['p'])) for r in ls])
+
+# ---- 端头整理：靠鞋腰的端头精确截到 X=XW 截断线，再沿切向往区外延长 13 mm（落盘/抬盘段）
+XC=XW-1.0; OVER=13.0
+def fix_end(L,rev=False):
+    L=np.array(L)
+    if rev: L=L[::-1]
+    if L[-1,0]<XC-12: return (L[::-1] if rev else L),None      # 不是鞋腰端（足弓处截断的），不动
+    # 去掉越过截断线的点，再插值到截断线
+    k=np.where(L[:,0]<XC)[0][-1]
+    if k<len(L)-1:
+        a,b=L[k],L[k+1]; t=(XC-a[0])/(b[0]-a[0]); L=np.vstack([L[:k+1],a+t*(b-a)])
+    else:
+        dvec=L[-1]-L[-3]; dvec/=np.linalg.norm(dvec); t=(XC-L[-1,0])/max(dvec[0],1e-3); L=np.vstack([L,L[-1]+dvec*t])
+    dvec=L[-1]-L[-4]; dvec/=np.linalg.norm(dvec)
+    lead=np.vstack([L[-1],L[-1]+dvec*OVER])
+    return (L[::-1] if rev else L),lead
+d2=json.load(open('plan2.json')); leads=[]
+for r in d2['rows']:
+    L,ld=fix_end(r['p'],rev=False); 
+    if ld is not None: leads.append(ld.tolist())
+    L,ld=fix_end(L,rev=True)
+    if ld is not None: leads.append(ld.tolist())
+    r['p']=np.array(L).tolist()
+d2['leads']=leads
+d2['edge']=[e for e in d2['edge'] if np.mean(np.array(e)[:,2])<285]
+json.dump(d2,open('plan2.json','w')); print('延长段',len(leads))
+
+# ---- 区外延长改为贴面：在整块外表面上按同一 Z 切，接着往鞋头方向走 13 mm
+outer=np.load('outer.npy'); PO=V[F[outer]]
+def slice_all(z):
+    s=PO[:,:,2]-z; m=(s.max(1)>0)&(s.min(1)<0); pts=[]
+    for tri,ss in zip(PO[m],s[m]):
+        for i,j in ((0,1),(1,2),(2,0)):
+            if ss[i]*ss[j]<0: t=ss[i]/(ss[i]-ss[j]); pts.append(tri[i]+t*(tri[j]-tri[i]))
+    return np.array(pts)
+d2=json.load(open('plan2.json')); leads=[]
+for r in d2['rows']:
+    for end in (r['p'][0],r['p'][-1]):
+        e=np.array(end)
+        if e[0]<XC-12: continue
+        q=slice_all(e[2]); q=q[(q[:,0]>=XC)&(q[:,0]<=XC+30)&(np.sign(q[:,1])==np.sign(e[1]))&(np.abs(q[:,1]-e[1])<20)]
+        if len(q)<3: continue
+        q=q[np.argsort(q[:,0])]; L=[e]
+        for p in q:
+            if np.linalg.norm(p-L[-1])>0.8: L.append(p)
+            if np.linalg.norm(np.diff(np.array(L),axis=0),axis=1).sum()>=OVER: break
+        leads.append(np.array(L).tolist())
+d2['leads']=leads; json.dump(d2,open('plan2.json','w')); print('贴面延长段',len(leads))
