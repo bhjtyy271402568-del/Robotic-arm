@@ -9,7 +9,7 @@ const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:t
 R.setPixelRatio(window.devicePixelRatio);R.setSize(W,H,false);R.setClearColor(0xffffff);
 const sc=new THREE.Scene();
 sc.add(new THREE.AmbientLight(0xffffff,0.55));const L1=new THREE.DirectionalLight(0xffffff,0.55);sc.add(L1);const L2=new THREE.DirectionalLight(0xffffff,0.25);sc.add(L2);
-const COL={lever:0x5b5f66,alu:0xc9cdd2,alu2:0xb4b9bf,can:0xbfc3c8,label:0x56606c,black:0x2a2b2e,brass:0xc9a54e,pcb:0x2e7d4a,white:0xefede6,steel:0xd2d5d9,steel2:0xaab0b7,urethane:0xe2702e,plate:0xd8dbde,ghost:0x9aa0a8,shell:0x55595f,red:0xc4493d,sleeve:0x3c3f44,shaft:0xc9ccd0,part:0x9a9ea4,new:0x8fb0d4,plate:0xd5d8dc,motor:0xa9adb3};
+const COL={lever:0x3d6fb0,alu:0xc9cdd2,alu2:0xb4b9bf,can:0xbfc3c8,label:0x56606c,black:0x2a2b2e,brass:0xc9a54e,pcb:0x2e7d4a,white:0xefede6,steel:0xd2d5d9,steel2:0xaab0b7,urethane:0xe2702e,plate:0xd8dbde,ghost:0x9aa0a8,shell:0x55595f,red:0xc4493d,sleeve:0x3c3f44,shaft:0xc9ccd0,part:0x9a9ea4,new:0x8fb0d4,plate:0xd5d8dc,motor:0xa9adb3};
 function b64(s,T){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
 const meshes=[];
 D.forEach(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(b64(p.f,Uint32Array),1));g.computeVertexNormals();
