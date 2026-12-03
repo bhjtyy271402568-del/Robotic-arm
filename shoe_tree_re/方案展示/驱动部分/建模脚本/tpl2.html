@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1600px;height:1000px;overflow:hidden;background:#fff;font-family:'WenQuanYi Zen Hei','Noto Sans CJK SC',sans-serif}
+#c,svg{position:absolute;left:0;top:0;width:1600px;height:1000px}svg{pointer-events:none}
+text{font-size:19px;fill:#222}
+</style></head><body><canvas id="c"></canvas><svg id="s"></svg>
+<script>/*THREE*/</script><script>
+const D=/*DATA*/;const W=1600,H=1000;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(window.devicePixelRatio);R.setSize(W,H,false);R.setClearColor(0xffffff);
+const sc=new THREE.Scene();
+sc.add(new THREE.AmbientLight(0xffffff,0.55));const L1=new THREE.DirectionalLight(0xffffff,0.55);sc.add(L1);const L2=new THREE.DirectionalLight(0xffffff,0.25);sc.add(L2);
+const COL={alu:0xc9cdd2,alu2:0xb4b9bf,can:0xbfc3c8,label:0x56606c,black:0x2a2b2e,brass:0xc9a54e,pcb:0x2e7d4a,white:0xefede6,steel:0xd2d5d9,steel2:0xaab0b7,urethane:0xe2702e,plate:0xd8dbde,ghost:0x9aa0a8,shell:0x55595f,red:0xc4493d,sleeve:0x3c3f44,shaft:0xc9ccd0,part:0x9a9ea4,new:0x8fb0d4,plate:0xd5d8dc,motor:0xa9adb3};
+function b64(s,T){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
+const meshes=[];
+D.forEach(p=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(b64(p.f,Uint32Array),1));g.computeVertexNormals();
+ const gh=p.m=='ghost';const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:COL[p.m]||0xaaaaaa,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,transparent:gh,opacity:gh?0.25:1,depthWrite:!gh}));m.userData=p;sc.add(m);meshes.push(m);
+ m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,40),new THREE.LineBasicMaterial({color:0x111111,transparent:true,opacity:gh?0.25:1})))});
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-5000,5000);cam.up.set(0,0,1);const svg=document.getElementById('s');
+window.view=function(o){meshes.forEach(m=>{const n=m.userData.n;let off=[0,0,0];for(const k in (o.explode||{}))if(n.startsWith(k))off=o.explode[k];m.position.set(...off);m.visible=!(o.hide||[]).some(h=>n.startsWith(h))&&(!o.only||o.only.some(h=>n.startsWith(h)))});
+ const t=new THREE.Vector3(...o.target),d=new THREE.Vector3(...o.dir).normalize();cam.position.copy(t).addScaledVector(d,1500);cam.lookAt(t);
+ const h=o.half,a=W/H;cam.left=-h*a-(o.sx||0);cam.right=h*a-(o.sx||0);cam.top=h;cam.bottom=-h;cam.updateProjectionMatrix();
+ L1.position.copy(cam.position).add(new THREE.Vector3(-300,-200,800));L2.position.set(-cam.position.x,-cam.position.y,200);R.render(sc,cam);
+ svg.innerHTML='';
+ (o.arrows||[]).forEach(ar=>{const pts=ar.p.map(v=>{const q=new THREE.Vector3(...v).project(cam);return [(q.x+1)/2*W,(1-q.y)/2*H]});
+  svg.insertAdjacentHTML('beforeend',`<defs><marker id="m${ar.c.slice(1)}" markerWidth="16" markerHeight="16" refX="6" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,2 L14,8 L0,14 z" fill="${ar.c}"/></marker></defs><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${ar.c}" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m${ar.c.slice(1)})"/>`)});
+ (o.labels||[]).forEach(l=>{const q=new THREE.Vector3(...l[1]).project(cam);const x=(q.x+1)/2*W,y=(1-q.y)/2*H;const tx=x+l[2],ty=y+l[3];const L=l[2]<0;
+  svg.insertAdjacentHTML('beforeend',`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#222" stroke-width="1.2"/><line x1="${tx}" y1="${ty}" x2="${tx+(L?-8:8)}" y2="${ty}" stroke="#222" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.5" fill="#222"/><text x="${tx+(L?-12:12)}" y="${ty+6}" text-anchor="${L?'end':'start'}">${l[0]}</text>`)});
+(o.legend||[]).forEach((it,i)=>{const y=880+i*34;svg.insertAdjacentHTML('beforeend',`<line x1="1000" y1="${y}" x2="1050" y2="${y}" stroke="${it[0]}" stroke-width="3.5"/><text x="1062" y="${y+6}">${it[1]}</text>`)});
+};window.READY=true;
+</script></body></html>
